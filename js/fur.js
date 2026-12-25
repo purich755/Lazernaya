@@ -24,10 +24,10 @@ void main(){vec2 uv=C.xy+v*C.zw;vec4 s=texture(S,clamp(uv,0.,1.));
  o=vec4(mix(w,b*(1.-c.a)+k,smoothstep(.007,.022,length(d*vec2(asp,1.)))),1.);}`;
 export async function fur(cv, base, nose) {
   const mob = innerWidth < 800, s = new G.S(cv), gl = s.gl; if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('нет float'); gl.getExtension('OES_texture_float_linear');
-  const mk = (t, x) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-  const link = f => { const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, V)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); return { p, l: {} }; };
+  const mk = (t, x) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); return o; };
+  const link = f => { const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, V)); const b = mk(gl.FRAGMENT_SHADER, f); gl.attachShader(p, b); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); (s.ps ||= []).push([p, b]); return { p, l: {} }; };
   const P1 = link(SIM), P2 = link(OUT); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  const [T, B, O] = await Promise.all([s.load(base + (mob ? 'dog-m.webp' : 'dog.webp')), s.load(base + 'dog-bg.webp'), s.load(base + (mob ? 'dog-still-m.webp' : 'dog-still.webp'))]);
+  const [T, B, O] = await Promise.all([s.load(base + (mob ? 'dog-m.webp' : 'dog.webp')), s.load(base + 'dog-bg.webp'), s.load(base + (mob ? 'dog-still-m.webp' : 'dog-still.webp'))]); await s.ready();
   const PW = T.w, PH = T.h, asp = PW / PH, sw = 150, sh = Math.round(sw / asp);
   const mkF = () => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, sw, sh, 0, gl.RGBA, gl.HALF_FLOAT, null); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('нет half-float буфера'); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f, w: sw, h: sh }; };
   let a = mkF(), b = mkF(), prev = performance.now(), last = null, cur = null; const t0 = prev;

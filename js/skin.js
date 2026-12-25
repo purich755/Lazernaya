@@ -37,8 +37,8 @@ void main(){float e=abs(q.y)/hwv;if(shadow>.5){float k=pow(max(1.-e,0.),1.4)*cov
 export async function skin(cv, box, base, cb) {
   const mob = innerWidth < 800, s = new G.S(cv), gl = s.gl;
   // FS из общей обёртки под GLSL 1.0: переводим в 3.0
-  const mk = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-  const link = (vs, fs, at) => { const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); at.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return { p, l: {} }; };
+  const mk = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const link = (vs, fs, at) => { const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); const b = mk(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, b); at.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); (s.ps ||= []).push([p, b]); return { p, l: {} }; };
   const P1 = link(`#version 300 es\nin vec2 p;out vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`, `#version 300 es\nprecision highp float;in vec2 v;float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}\n` + FS_SKIN, ['p']);
   const P2 = link(VS_HAIR, FS_HAIR, ['a', 'r', 's', 'm']);
   const [T, W] = await Promise.all([s.load(base + (mob ? 'skin-m.webp' : 'skin.webp')), s.load(base + 'glass.webp')]);
@@ -87,6 +87,7 @@ export async function skin(cv, box, base, cb) {
     gl.disable(gl.SCISSOR_TEST); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, s.W, s.H); gl.enable(gl.SCISSOR_TEST);
     gl.bindVertexArray(full); s.use(P3).t('T', cp).t('W', W).u('C', ...c).u('R', s.W, s.H).u('B', ...beam).u('F', F).u('on', Math.min(1, on * 1.1)); s.v4('Q', Q.flat()); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
+  await s.ready();
   const api = {
     render, count: () => { s.fit(mob ? 1.75 : 1.5); count(); cb && cb(total - dead, total); }, to(x, y, o = 1) { tx = x; ty = y; ton = o; }, off() { ton = 0; },
     reset() { dyn.fill(0); gl.bindBuffer(gl.ARRAY_BUFFER, DB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dyn); count(); cb && cb(total - dead, total); }, get lost() { return s.lost; }

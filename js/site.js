@@ -11,8 +11,12 @@
   if (!RM && matchMedia('(pointer:fine)').matches) { lenis = new Lenis({ lerp: .11, wheelMultiplier: 1, anchors: false }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
   const vis = (el, f, m = '0px') => new IntersectionObserver(es => f(es[es.length - 1].isIntersecting), { rootMargin: m }).observe(el);
   // сцена рисуется только пока её видно
-  const scene = (el, make, m = '60% 0px') => { let on = false, api = null, busy = false; const loop = () => { if (!on || !api || api.lost) return; api.frame(); requestAnimationFrame(loop); };
-    vis(el, async v => { if (v && !api && !busy) { busy = true; try { await loaded; api = await make(); } catch (e) { console.warn('сцена', e.message); root.classList.add('no-gl'); el.classList.add('no-gl'); return; } if (on) loop(); } }, m); vis(el, v => { const w = on; on = v; if (v && !w) loop(); }, '4% 0px'); };
+  const warm = [], scene = (el, make, m = '60% 0px') => {
+    let on = false, api = null, busy = false; const loop = () => { if (!on || !api || api.lost) return; api.frame(); requestAnimationFrame(loop); };
+    const boot = async () => { if (api || busy) return; busy = true; try { await loaded; api = await make(); } catch (e) { console.warn('сцена', e.message); root.classList.add('no-gl'); el.classList.add('no-gl'); return; } if (on) loop(); };
+    warm.push(boot); vis(el, v => { if (v) boot(); }, m); vis(el, v => { const w = on; on = v; if (v && !w) loop(); }, '4% 0px'); };
+  // на компьютере тяжёлые сцены готовим заранее, в паузах между прокрутками
+  const still = () => new Promise(k => { let y = scrollY, n = 0; const t = setInterval(() => { n = Math.abs(scrollY - y) < 2 ? n + 1 : 0; y = scrollY; if (n > 5) { clearInterval(t); k(); } }, 120); });
 
   /* открыто ли сейчас в Перми */
   const now = new Date(Date.now() + (new Date().getTimezoneOffset() + 300) * 6e4), hr = now.getHours(), open = hr >= 9 && hr < 23, state = open ? 'открыто, до 23:00' : 'закрыто, откроемся в 9:00';
@@ -127,9 +131,32 @@
   const wt = () => { if (!wr) return; const t = wv.currentTime, D = wv.duration || 20.6; ws.forEach((b, i) => { const a = T0[i], z = T0[i + 1] ?? D, c = t >= a && t < z; if ((b.getAttribute('aria-pressed') === 'true') !== c) b.setAttribute('aria-pressed', c); $('i', b).style.setProperty('--p', clamp((t - a) / (z - a), 0, 1) * 100 + '%'); }); if (!wv.paused) requestAnimationFrame(wt); };
   wv.addEventListener('play', wt); wv.addEventListener('seeked', wt); ws.forEach((b, i) => b.addEventListener('click', () => { user = true; const go = () => { wv.currentTime = T0[i] + .02; wv.play().catch(() => { }); }; wr ? go() : (load(wv, 'way'), wv.addEventListener('loadeddata', go, { once: true })); })); wv.addEventListener('click', () => wv.paused ? wv.play() : wv.pause()); wv.loop = !RM;
 
-  /* видео: грузим по одному, ближайшие первыми */
-  let q = Promise.resolve(); const load = (v, n) => { if (v.src) return; v.poster = `${A}v-${n}.webp`; v.preload = 'auto'; v.src = `./assets/vid/${n}.mp4`; if (v === wv) v.addEventListener('loadeddata', () => { wr = true; }, { once: true }); };
-  const vids = [...$$('[data-lazy]').map(v => [v, v.dataset.lazy]), [wv, 'way']]; vids.forEach(([v, n]) => { let near = false, here = false; const play = () => { if (here && v.src && !RM) v.play().catch(() => { }); }; vis(v, x => { if (x && !near) { near = true; v.poster = `${A}v-${n}.webp`; q = q.then(() => loaded).then(() => new Promise(k => { v.addEventListener('canplay', () => { k(); play(); }, { once: true }); v.addEventListener('error', k, { once: true }); setTimeout(k, 6000); load(v, n); })); } }, '120% 60%'); vis(v, x => { here = x; x ? play() : v.pause(); }, '0px'); });
+  /* очередь загрузки: фото вперёд, ролики по одному, ближние первыми */
+  const save = !!(navigator.connection && navigator.connection.saveData), desk = matchMedia('(pointer:fine)').matches && innerWidth > 1000, mb0 = innerWidth < 800; let photos = false, busyV = 0;
+  const load = (v, n) => { if (v.src) return; if (!v.poster) v.poster = `${A}v-${n}.webp`; v.preload = 'auto'; v.src = `./assets/vid/${n}.mp4`; if (v === wv) v.addEventListener('loadeddata', () => { wr = true; }, { once: true }); };
+  const vs = [...$$('[data-lazy]').map(v => [v, v.dataset.lazy]), [wv, 'way']].map(([v, n]) => ({ v, n, st: 0, here: false })), play = o => { if (o.here && o.v.src && !RM) o.v.play().catch(() => { }); };
+  const far = o => { const r = o.v.getBoundingClientRect(); return r.top > innerHeight ? r.top - innerHeight : r.bottom < 0 ? -r.bottom * 1.5 : 0; };
+  const next = () => {
+    const c = vs.filter(o => !o.st && !o.v.src).map(o => [far(o), o]).sort((a, b) => a[0] - b[0])[0];
+    if (!c || busyV > (c[0] < innerHeight * .6 ? 1 : 0)) return;
+    if (c[0] > (photos ? (desk && !save ? 1e9 : innerHeight * 3) : innerHeight * .8)) return;
+    const o = c[1]; o.st = 1; busyV++; let k = false; const done = () => { if (k) return; k = true; busyV--; next(); };
+    o.v.addEventListener('canplay', () => play(o), { once: true }); o.v.addEventListener('canplaythrough', done, { once: true }); o.v.addEventListener('error', done, { once: true }); setTimeout(done, 8000); load(o.v, o.n); next();
+  };
+  vs.forEach(o => { vis(o.v, x => { if (x) loaded.then(next); }, '300% 100%'); vis(o.v, x => { o.here = x; if (x) { loaded.then(next); play(o); } else o.v.pause(); }, '0px'); });
+  // сначала все фото и снимки для сцен в порядке страницы, по пять сразу
+  loaded.then(async () => {
+    await new Promise(k => setTimeout(k, 900)); if (save) { photos = true; return next(); }
+    const pre = u => new Promise(k => { const i = new Image(); i.onload = i.onerror = k; i.src = A + u; }), eager = im => im.complete && im.naturalWidth ? null : new Promise(k => { im.addEventListener('load', k, { once: true }); im.addEventListener('error', k, { once: true }); im.loading = 'eager'; });
+    const jobs = []; $$('main img,main video,footer img').forEach(e => {
+      if (e.closest('.hero')) return;
+      if (e.tagName === 'VIDEO') { const n = e.dataset.lazy || 'way'; jobs.push(() => pre(`v-${n}.webp`).then(() => { if (!e.poster) e.poster = `${A}v-${n}.webp`; })); return; }
+      if (e.closest('.beam')) jobs.push(() => pre(mb0 ? 'skin-m.webp' : 'skin.webp'), () => pre('glass.webp'));
+      if (e.closest('.dog-in')) jobs.push(() => pre(mb0 ? 'dog-m.webp' : 'dog.webp'), () => pre('dog-bg.webp'), () => pre(mb0 ? 'dog-still-m.webp' : 'dog-still.webp'));
+      jobs.push(() => eager(e));
+    });
+    await Promise.all([0, 1, 2, 3, 4].map(async () => { while (jobs.length) await jobs.shift()(); })); photos = true; next(); if (desk) for (const b of warm) { await still(); await b(); }
+  });
 
   /* 11. ночь */
   const nt = $('[data-night]'), bye = $('[data-bye]'), nhit = $('.sign-hit', nt); let L = null, lit = true; const say = () => { bye.textContent = lit ? (open ? `сегодня светим до${N}23:00. заходите` : `сейчас закрыто, а${N}запись${N}работает`) : `спокойной ночи. откроемся в${N}9:00`; }; say();
