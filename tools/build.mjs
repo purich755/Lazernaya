@@ -60,16 +60,6 @@ const body = `
   </div>
 </section>
 
-<section class="beam" id="laser" data-tone="skin" data-beam>
-  <div class="beam-in">
-    <img class="beam-still" src="assets/img/skin-m.webp" width="1440" height="1080" alt="Кожа крупным планом" loading="lazy">
-    <canvas aria-hidden="true"></canvas>
-    <div class="beam-sh"></div>
-    <div class="beam-t"><h2>проведите лучом</h2><p data-left>${ty('вот так это и работает: вспышка, холодок, и волоска нет.')}</p></div>
-    <div class="beam-b"><p>${ty('на экране хватит минуты, в жизни нужен курс. между визитами около четырёх недель.')}</p><button class="lnk" type="button" data-again>отрастить заново</button></div>
-  </div>
-</section>
-
 <section class="mach" data-tone="light">
   <div class="mach-g">
     <figure class="mach-p">${img('dev', 'Булка на кушетке рядом с новым аппаратом, над ними вывеска', { sizes: '(max-width:800px) 100vw, 50vw' })}</figure>
@@ -202,7 +192,7 @@ const html = `<!doctype html>
 <link rel="preload" href="assets/fonts/geo-d.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/geo-t.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${h('css/site.css')}"><script>document.documentElement.className=matchMedia('(prefers-reduced-motion: reduce)').matches?'js static':'js'</script><noscript><style>video{display:none}.mir-g noscript,.paw noscript,.way-v noscript{display:block;width:100%;height:100%;border-radius:inherit}noscript img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.sheet{height:auto!important}[data-side],.bill,.mini,[data-again],.dog-t p{display:none!important}</style></noscript><script type="application/ld+json">${JSON.stringify(ld)}</script></head>
 <body>${body}
-<script>window.VER=${JSON.stringify(Object.fromEntries(['sign', 'skin', 'fur', 'gl'].filter(f => fs.existsSync(`js/${f}.js`)).map(f => [f, h(`js/${f}.js`).split('=')[1]])))}</script>
+<script>window.VER=${JSON.stringify(Object.fromEntries(['sign', 'fur', 'gl'].filter(f => fs.existsSync(`js/${f}.js`)).map(f => [f, h(`js/${f}.js`).split('=')[1]])))}</script>
 ${['gsap.min', 'ScrollTrigger.min', 'lenis.min'].map(f => `<script defer src="${h(`js/vendor/${f}.js`)}"></script>`).join('')}<script defer src="${h('js/gl.js')}"></script><script defer src="${h('js/site.js')}"></script>
 </body></html>`;
 if (/[—–]/.test(html.replace(/<script type="application\/json"[\s\S]*?<\/script>/, ''))) throw new Error('длинное тире в тексте');

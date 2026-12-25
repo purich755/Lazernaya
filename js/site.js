@@ -68,16 +68,6 @@
     rib.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); rib.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 360, behavior: 'smooth' }); } });
     if (!RM) ScrollTrigger.create({ trigger: rib, start: 'top 82%', once: true, onEnter() { gsap.fromTo(rib, { scrollLeft: Math.min(innerWidth * .7, 900) }, { scrollLeft: 0, duration: 1.9, ease: 'power3.out' }); } }); }
 
-  /* 4. луч */
-  const beam = $('[data-beam]'), left = $('[data-left]');
-  scene(beam, async () => { const { skin } = await mod('skin'), cv = $('.beam canvas'), box = $('.beam-in'); const txt = left.textContent; let used = false, auto = performance.now() + 700, pe = 0;
-    const S = await skin(cv, box, A, (l, t) => { if (!used) return; left.textContent = l > t * .97 ? txt : l > 0 ? `осталось волосков: ${l}` : 'гладко. а теперь представьте то же самое под пледом и с чаем.'; });
-    const mv = e => { const r = cv.getBoundingClientRect(); used = true; pe = performance.now(); S.to((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, true); };
-    box.addEventListener('pointerdown', mv); box.addEventListener('pointermove', mv); box.addEventListener('pointerleave', () => { if (used) S.off(); }); box.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') S.off(); });
-    $('[data-again]').addEventListener('click', () => { S.reset(); left.textContent = txt; });
-    let first = true; S.frame = () => { if (!used && !RM) { const t = (performance.now() - auto) / 1000; if (t > 0 && t < 5.2) S.to(.1 + .8 * (.5 - .5 * Math.cos(Math.min(t / 5, 1) * Math.PI)), innerWidth < 800 ? .5 : .47 + .03 * Math.sin(t * 2), true); else if (t >= 5.2) S.off(); } S.render(); if (first) { first = false; cv.classList.add('on'); auto = performance.now() + 700; } }; return S; }, '80% 0px');
-  if (!RM) gsap.fromTo('.beam-still,.beam canvas,.beam-sh', { clipPath: () => `inset(12% ${innerWidth < 768 ? 16 : 30}% 12% ${innerWidth < 768 ? 16 : 30}% round 60vh)` }, { clipPath: 'inset(0% 0% 0% 0% round 0vh)', ease: 'none', scrollTrigger: { trigger: beam, start: 'top 85%', end: 'top 6%', scrub: true, invalidateOnRefresh: true } });
-
   /* 5. прайс и расчёт */
   const pr = $('[data-price]'), sheet = $('.sheet'), faces = { w: $('[data-face=w]'), m: $('[data-face=m]') }, bill = $('[data-bill]'), bl = $('ul', bill), tip = $('.tip', bill); let side = 'w';
   const Z = new Map($$('.z', pr).map(b => [b.dataset.z, { b, p: +b.dataset.p, m: +b.dataset.m, n: b.dataset.n }])), sel = new Set(); let set = null;
@@ -151,7 +141,6 @@
     const jobs = []; $$('main img,main video,footer img').forEach(e => {
       if (e.closest('.hero')) return;
       if (e.tagName === 'VIDEO') { const n = e.dataset.lazy || 'way'; jobs.push(() => pre(`v-${n}.webp`).then(() => { if (!e.poster) e.poster = `${A}v-${n}.webp`; })); return; }
-      if (e.closest('.beam')) jobs.push(() => pre(mb0 ? 'skin-m.webp' : 'skin.webp'), () => pre('glass.webp'));
       if (e.closest('.dog-in')) jobs.push(() => pre(mb0 ? 'dog-m.webp' : 'dog.webp'), () => pre('dog-bg.webp'), () => pre(mb0 ? 'dog-still-m.webp' : 'dog-still.webp'));
       jobs.push(() => eager(e));
     });
@@ -166,7 +155,7 @@
     L.frame = () => { const W = cv.clientWidth, Hh = cv.clientHeight, r = W / Hh, w = r > 1.05 ? Math.max(2500, 1500 * r) : 1720, h = w / r, x = 1012 - w / 2 + (r > 1.05 ? 0 : 0), y = r > 1.05 ? 730 - h * .29 : 700 - h * .19; Object.assign(L.cam, { x, y, w, h }); const s = W / w; nhit.style.cssText = `--sx:${(200 - x) * s}px;--sy:${(490 - y) * s}px;--sw:${1600 * s}px;--sh:${560 * s}px`; m2.x += (x + m2.a * w - m2.x) * .14; m2.y += (y + m2.b * h - m2.y) * .14; L.st.fx = m2.x; L.st.fy = m2.y; L.st.fs = m2.s * .5; L.st.d0 = .42; L.st.d1 = 1.25; L.render(); if (first) { first = false; cv.classList.add('on'); } }; return L; }, '70% 0px');
 
   /* шапка: цвет по секции, фон после первого экрана */
-  const TONE = { hero: 'dark', inside: 'warm', rooms: 'dark', beam: 'skin', mach: 'light', price: 'rust', mast: 'milk', dog: 'sofa', elec: 'pink', cho: 'dark', faq: 'light', way: 'dark', night: 'dark' };
+  const TONE = { hero: 'dark', inside: 'warm', rooms: 'dark', mach: 'light', price: 'rust', mast: 'milk', dog: 'sofa', elec: 'pink', cho: 'dark', faq: 'light', way: 'dark', night: 'dark' };
   $$('main>section,main>.pin-spacer>section,footer').forEach(s => { const k = s.classList[0], el = s.parentElement.classList.contains('pin-spacer') ? s.parentElement : s; ScrollTrigger.create({ trigger: el, start: 'top 36px', end: 'bottom 36px', onToggle: t => { if (t.isActive) { cur = k; k === 'hero' ? heroTone() : tone(TONE[k], k === 'night'); top.classList.toggle('stuck', !['hero', 'inside', 'night'].includes(k)); } } }); });
 
   /* меню и переходы */
@@ -178,6 +167,6 @@
     once('.rooms h2', { y: 70, opacity: 0, duration: 1, ease: 'power3.out' }); once('.mach h2', { x: -60, opacity: 0, duration: .9, ease: 'power3.out' }); once('.mach dl>div', { y: 40, opacity: 0, duration: .7, stagger: .09, ease: 'power2.out' }, '.mach dl'); once('.flip', { rotationX: -28, y: 60, opacity: 0, transformOrigin: '50% 0%', duration: 1.2, ease: 'back.out(1.5)' }); once('.bill', { y: 90, opacity: 0, duration: .9, ease: 'power3.out' }); once('.mast li', { x: 60, opacity: 0, stagger: .1, duration: .8, ease: 'power3.out' }, '.mast ul'); once('.paw', { y: 120, stagger: .12, duration: 1.1, ease: 'power3.out' }, '.paws'); once('.faq .big details', { y: 26, opacity: 0, stagger: .05, duration: .6, ease: 'power2.out' }, '.faq .big'); once('.way-v', { y: 90, duration: 1.1, ease: 'power3.out' }); }
   // предметы раскодировать заранее, чтобы полёт не дёргался
   loaded.then(async () => { await new Promise(k => idle(k, 2500)); for (const t of th) { const im = $('img', t); im.loading = 'eager'; try { await im.decode(); } catch { } } });
-  loaded.then(() => { ScrollTrigger.refresh(); idle(() => ['skin', 'fur'].forEach(m => mod(m).catch(() => { })), 4000); });
+  loaded.then(() => { ScrollTrigger.refresh(); idle(() => mod('fur').catch(() => { }), 4000); });
   window.__lenis = lenis; window.__lz = { lenis, get zoom() { return zoom; } };
 })();
