@@ -149,6 +149,8 @@
   /* заголовки: каждая секция открывается по-своему */
   if (!RM) { const once = (s, v, t) => { const e = $(s); if (e) gsap.from(s, { ...v, scrollTrigger: { trigger: t || s, start: 'top 84%', once: true } }); };
     once('.rooms h2', { y: 70, opacity: 0, duration: 1, ease: 'power3.out' }); once('.mach h2', { x: -60, opacity: 0, duration: .9, ease: 'power3.out' }); once('.mach dl>div', { y: 40, opacity: 0, duration: .7, stagger: .09, ease: 'power2.out' }, '.mach dl'); once('.flip', { rotationX: -28, y: 60, opacity: 0, transformOrigin: '50% 0%', duration: 1.2, ease: 'back.out(1.5)' }); once('.bill', { y: 90, opacity: 0, duration: .9, ease: 'power3.out' }); once('.mast li', { x: 60, opacity: 0, stagger: .1, duration: .8, ease: 'power3.out' }, '.mast ul'); once('.paw', { y: 120, stagger: .12, duration: 1.1, ease: 'power3.out' }, '.paws'); once('.faq .big details', { y: 26, opacity: 0, stagger: .05, duration: .6, ease: 'power2.out' }, '.faq .big'); once('.way-v', { y: 90, duration: 1.1, ease: 'power3.out' }); }
+  // предметы раскодировать заранее, чтобы полёт не дёргался
+  loaded.then(async () => { await new Promise(k => idle(k, 2500)); for (const t of th) { const im = $('img', t); im.loading = 'eager'; try { await im.decode(); } catch { } } });
   loaded.then(() => { ScrollTrigger.refresh(); idle(() => ['skin', 'fur'].forEach(m => mod(m).catch(() => { })), 4000); });
   window.__lenis = lenis; window.__lz = { lenis, get zoom() { return zoom; } };
 })();
