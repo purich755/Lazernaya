@@ -16,7 +16,7 @@ const book = (cls = '', t = 'записаться') => `<a class="btn ${cls}" hr
 const R = JSON.parse(rd('src/reviews.json'));
 
 const zone = (z, sex, g) => `<li><button type="button" class="z" data-z="${z[0]}" data-p="${z[2]}" data-m="${z[3] || 0}" data-n="${z[4] || z[1]}" aria-pressed="false"><span>${z[1]}</span><b>${rub(z[2])}</b></button></li>`;
-const groups = (L, sex) => L.map(g => `<div class="grp"><h4>${sr(g.a)}${hand(g.h)}</h4><ul>${g.z.map(z => zone(z, sex, g)).join('')}</ul></div>`).join('');
+const groups = (L, sex) => L.map(g => `<div class="grp"><h3>${sr(g.a)}${hand(g.h)}</h3><ul>${g.z.map(z => zone(z, sex, g)).join('')}</ul></div>`).join('');
 
 const body = `
 <a class="skip" href="#price">к ценам</a>

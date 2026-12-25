@@ -126,7 +126,7 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;padding:
 .set-p{align-self:end;text-align:right;white-space:nowrap}.set-p b{display:block;font:600 1.45em/1 geo,geot,sans-serif;letter-spacing:-.03em}.set-p small{font-size:.86em}
 .set[aria-pressed=true]{background:var(--ink);color:var(--neon)}
 .grps{columns:2;column-gap:clamp(1.5rem,3.4vw,3.6rem);margin-top:clamp(1.8rem,3vw,2.8rem)}
-.grp{break-inside:avoid;padding-bottom:1.7rem}.grp h4{margin:0 0 .45rem;font-size:clamp(1.55rem,1.65vw,1.8rem)}
+.grp{break-inside:avoid;padding-bottom:1.7rem}.grp h3{line-height:inherit;letter-spacing:normal;margin:0 0 .45rem;font-size:clamp(1.55rem,1.65vw,1.8rem)}
 .z{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;width:calc(100% + 1.4rem);margin-inline:-.7rem;padding:.42rem .7rem .5rem;border-radius:.9rem;text-align:left;min-height:2.6rem;transition:background .22s,color .22s}
 .z b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.z[aria-pressed=true]{background:var(--ink);color:var(--neon)}
 .z.in{background:#f3d3b2}
