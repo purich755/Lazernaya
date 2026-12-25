@@ -167,7 +167,7 @@
 
   /* шапка: цвет по секции, фон после первого экрана */
   const TONE = { hero: 'dark', inside: 'warm', rooms: 'dark', beam: 'skin', mach: 'light', price: 'rust', mast: 'milk', dog: 'sofa', elec: 'pink', cho: 'dark', faq: 'light', way: 'dark', night: 'dark' };
-  $$('main>section,main>.pin-spacer>section,footer').forEach(s => { const k = s.classList[0], el = s.parentElement.classList.contains('pin-spacer') ? s.parentElement : s; ScrollTrigger.create({ trigger: el, start: 'top 36px', end: 'bottom 36px', onToggle: t => { if (t.isActive) { cur = k; k === 'hero' ? heroTone() : tone(TONE[k], k === 'night'); top.classList.toggle('stuck', !['hero', 'inside', 'beam', 'night'].includes(k)); } } }); });
+  $$('main>section,main>.pin-spacer>section,footer').forEach(s => { const k = s.classList[0], el = s.parentElement.classList.contains('pin-spacer') ? s.parentElement : s; ScrollTrigger.create({ trigger: el, start: 'top 36px', end: 'bottom 36px', onToggle: t => { if (t.isActive) { cur = k; k === 'hero' ? heroTone() : tone(TONE[k], k === 'night'); top.classList.toggle('stuck', !['hero', 'inside', 'night'].includes(k)); } } }); });
 
   /* меню и переходы */
   const bg = $('.burger'), men = v => { root.classList.toggle('open', v); bg.setAttribute('aria-expanded', v); bg.textContent = v ? 'закрыть' : 'меню'; lenis && (v ? lenis.stop() : lenis.start()); }; bg.addEventListener('click', () => men(!root.classList.contains('open'))); addEventListener('keydown', e => e.key === 'Escape' && men(false));
